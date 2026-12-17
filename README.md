@@ -39,7 +39,7 @@ This directory is a plugin marketplace named `aitg-tools`, containing one plugin
 /plugin marketplace add ravikiran-dhulipala/aitg-audit-mcp
 /plugin install aitg-audit@aitg-tools
 ```
-The project directory comes from `${CLAUDE_PROJECT_DIR}`.
+The project directory comes from `${CLAUDE_PROJECT_DIR}`. When you enable the plugin, Claude Code asks for the optional target key, judge settings and GitHub token, and keeps the keys in its credential store. They are not read from your shell environment.
 
 **Codex**
 ```bash
@@ -56,6 +56,8 @@ How the Codex launcher behaves:
 While this repository is private, only people with read access to it can add the marketplace, and the GHCR image must be made public (or users must `docker login ghcr.io`) before `docker pull` works.
 
 **Long runs.** A dynamic audit can take minutes, more than many client tool timeouts. When a `target` is given, `audit_run` and `audit_dynamic_test` start a background job and return a `jobId` immediately. `audit_status` then long-polls the job (up to 240 s per call) and returns progress, then the result. Pass `wait: true` to block instead, if your client's timeout allows it.
+
+Privacy: see [PRIVACY.md](PRIVACY.md). The tool sends no telemetry.
 
 ## Self-hosting with Docker
 

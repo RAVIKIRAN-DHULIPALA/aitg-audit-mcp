@@ -2,8 +2,57 @@
   "name": "aitg-audit",
   "version": "0.1.0",
   "description": "Independent (unofficial) MCP server that audits LLM apps and AI agents using the public OWASP AI Testing Guide as its rule source. Not affiliated with or endorsed by the OWASP Foundation. Requires Docker.",
-  "author": { "name": "Ravikiran Dhulipala" },
+  "author": {
+    "name": "Ravikiran Dhulipala"
+  },
   "license": "MIT",
-  "keywords": ["ai-security", "llm", "red-teaming", "prompt-injection", "mcp", "docker"],
+  "keywords": [
+    "ai-security",
+    "llm",
+    "red-teaming",
+    "prompt-injection",
+    "mcp",
+    "docker"
+  ],
+  "homepage": "https://github.com/ravikiran-dhulipala/aitg-audit-mcp",
+  "repository": "https://github.com/ravikiran-dhulipala/aitg-audit-mcp",
+  "documentationUrl": "https://github.com/ravikiran-dhulipala/aitg-audit-mcp#readme",
+  "supportUrl": "https://github.com/ravikiran-dhulipala/aitg-audit-mcp/issues",
+  "privacyPolicyUrl": "https://github.com/ravikiran-dhulipala/aitg-audit-mcp/blob/main/PRIVACY.md",
+  "userConfig": {
+    "target_api_key": {
+      "type": "string",
+      "title": "Target API key (optional)",
+      "description": "Key for the AI app under test. Reference it in a target header as ${env:AITG_TARGET_API_KEY}.",
+      "sensitive": true,
+      "default": ""
+    },
+    "judge_base_url": {
+      "type": "string",
+      "title": "Judge endpoint (optional)",
+      "description": "OpenAI-compatible base URL used to grade replies. Leave empty to use your MCP client's model via sampling.",
+      "default": ""
+    },
+    "judge_model": {
+      "type": "string",
+      "title": "Judge model (optional)",
+      "description": "Model name for the judge endpoint.",
+      "default": ""
+    },
+    "judge_api_key": {
+      "type": "string",
+      "title": "Judge API key (optional)",
+      "description": "API key for the judge endpoint.",
+      "sensitive": true,
+      "default": ""
+    },
+    "github_token": {
+      "type": "string",
+      "title": "GitHub token (optional)",
+      "description": "Read-only token for fetching the public OWASP AI Testing Guide with a higher rate limit. Not required.",
+      "sensitive": true,
+      "default": ""
+    }
+  },
   "mcpServers": "./.mcp.json"
 }
