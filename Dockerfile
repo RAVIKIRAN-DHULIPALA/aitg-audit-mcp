@@ -19,7 +19,7 @@ LABEL org.opencontainers.image.title="aitg-audit-mcp" \
       org.opencontainers.image.description="Independent MCP server that audits LLM apps/AI agents using the public OWASP AI Testing Guide as a rule source. Not affiliated with or endorsed by the OWASP Foundation." \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.source="https://github.com/ravikiran-dhulipala/aitg-audit-mcp" \
-      io.modelcontextprotocol.server.name="io.github.ravikiran-dhulipala/aitg-audit-mcp"
+      io.modelcontextprotocol.server.name="io.github.RAVIKIRAN-DHULIPALA/aitg-audit-mcp"
 
 ENV NODE_ENV=production \
     AITG_AUDIT_IN_CONTAINER=1 \

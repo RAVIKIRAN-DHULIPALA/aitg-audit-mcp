@@ -47,6 +47,10 @@ jobs:
             const ok = s.version === v && s.packages.every((p) => p.identifier.endsWith(":" + v));
             if (!ok) { console.log("::error::server.json version/identifier is not " + v); process.exit(1); }
           ' "$V"
+          # The MCP Registry namespace is case-sensitive and must equal the image label.
+          NAME=$(node -p "require('./server.json').name")
+          grep -q "io.modelcontextprotocol.server.name=\"$NAME\"" Dockerfile \
+            || { echo "::error::Dockerfile label io.modelcontextprotocol.server.name is not $NAME"; exit 1; }
           for f in plugins/aitg-audit/.claude-plugin/plugin.json plugins/aitg-audit-codex/.codex-plugin/plugin.json; do
             grep -q "\"version\": \"$V\"" "$f" || { echo "::error::$f version is not $V"; exit 1; }
           done

@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.ravikiran-dhulipala/aitg-audit-mcp",
+  "name": "io.github.RAVIKIRAN-DHULIPALA/aitg-audit-mcp",
   "title": "AITG Audit (unofficial)",
   "description": "Unofficial auditor for LLM apps and AI agents, using the public OWASP AI Testing Guide as rules.",
   "repository": {
@@ -8,11 +8,11 @@
     "source": "github"
   },
   "websiteUrl": "https://github.com/ravikiran-dhulipala/aitg-audit-mcp#readme",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.3",
+      "identifier": "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.4",
       "transport": {
         "type": "stdio"
       },
