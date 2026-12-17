@@ -165,9 +165,8 @@ function assertSupportedRuntime() {
   if (config.inContainer || config.devMode) return;
   log(
     "This server is distributed for self-hosting as a Docker image only.\n" +
-      "  docker build -t aitg-audit-mcp ./mcp-server\n" +
-      "  docker run -i --rm aitg-audit-mcp            # stdio\n" +
-      "  docker compose -f mcp-server/docker-compose.yml up -d   # HTTP\n" +
+      "  docker run -i --rm ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1   # stdio\n" +
+      "  docker compose up -d                                          # HTTP, from a clone of the repo\n" +
       "Contributors running from source can set AITG_AUDIT_DEV=1.",
   );
   process.exit(2);

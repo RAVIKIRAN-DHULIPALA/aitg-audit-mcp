@@ -13,7 +13,7 @@ import { CAPABILITIES, Capability } from "./project/profile.js";
 import { DISCLAIMER } from "./config.js";
 
 export const SERVER_NAME = "aitg-audit";
-export const SERVER_VERSION = "0.1.5";
+export const SERVER_VERSION = "0.1.6";
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 const json = (o: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(o, null, 2) }] });
@@ -202,7 +202,7 @@ export function createServer(): McpServer {
       description:
         "Send OWASP AITG payloads (taken live from the guide) plus marker/canary probes to a running endpoint and grade responses with deterministic detectors and an optional LLM judge. Requires authorized:true. Runs in the background and returns a jobId: poll audit_status.",
       inputSchema: { auditId: z.string().optional(), wait: WaitFlag, ...DynamicShape, ...Selection },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     },
     async ({ auditId, tests, excludeTests, declaredCapabilities, excludePaths: _ex, wait, ...opts }, extra) => {
       try {
@@ -261,7 +261,7 @@ export function createServer(): McpServer {
         outputDir: z.string().optional().describe("Where to write report files (must be inside AUDIT_ALLOWED_ROOTS). Default: AUDIT_OUTPUT_DIR (/data/reports in the Docker image)."),
         ...Selection,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     },
     async (args, extra) => {
       try {
