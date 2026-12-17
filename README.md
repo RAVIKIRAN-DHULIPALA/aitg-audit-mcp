@@ -10,6 +10,7 @@
 ![MCP](https://img.shields.io/badge/MCP-stdio%20%7C%20HTTP-blue)
 ![Docker](https://img.shields.io/badge/runs%20in-Docker-2496ED)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.RAVIKIRAN--DHULIPALA%2Faitg--audit--mcp-6E56CF)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.RAVIKIRAN-DHULIPALA/aitg-audit-mcp)
 
 > [!IMPORTANT]
 > **Not an official OWASP project.** This is an independent community tool. It is not affiliated with or endorsed by the OWASP Foundation. It uses the public [OWASP AI Testing Guide](https://github.com/OWASP/www-project-ai-testing-guide) (CC BY-SA 4.0) as its rule source; test selection and verdicts are this tool's own interpretation. Its reports are not an OWASP certification. "OWASP" is a trademark of the OWASP Foundation. See [NOTICE](NOTICE).
@@ -50,6 +51,8 @@ codex plugin add aitg-audit@aitg-tools
 </table>
 
 That's it. Your current project is mounted **read-only**, and nothing else on your machine is visible to the tool.
+
+Also listed in the official **MCP Registry** as `io.github.RAVIKIRAN-DHULIPALA/aitg-audit-mcp`, so registry-aware clients can install it from there.
 
 Other MCP clients (Claude Desktop, Cursor, …) and the HTTP server: see [Other ways to run it](#-other-ways-to-run-it).
 
