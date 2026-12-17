@@ -184,7 +184,7 @@ Your assistant fills in the target from what you say. If you'd rather be explici
 
 ## 🧩 Plugin extras (Claude Code)
 
-The Claude Code plugin adds a few shortcuts on top of the MCP tools. The Codex plugin includes the two skills.
+The Claude Code plugin adds a few shortcuts on top of the MCP tools. The Codex plugin includes the two skills only. It has no commands, agents or confirmation hook, so keep the live-test tools on manual approval there.
 
 | Type | Name | What it does |
 |---|---|---|
