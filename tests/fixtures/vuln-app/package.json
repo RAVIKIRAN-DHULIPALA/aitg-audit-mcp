@@ -1,0 +1,1 @@
+{ "name": "vuln-app", "dependencies": { "openai": "*", "express": "^4.19.0" } }

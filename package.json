@@ -1,0 +1,33 @@
+{
+  "name": "aitg-audit-mcp",
+  "version": "0.1.0",
+  "description": "Independent (unofficial) MCP server that audits LLM apps and AI agents using the publicly published OWASP AI Testing Guide as its rule source. Not affiliated with or endorsed by the OWASP Foundation. Self-hosting is supported via the Docker image only.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "dev": "AITG_AUDIT_DEV=1 tsx src/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "docker:build": "docker build -t aitg-audit-mcp ."
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ravikiran-dhulipala/aitg-audit-mcp.git"
+  }
+}

@@ -1,0 +1,40 @@
+# Independent community tool - NOT an official OWASP project.
+# HTTP (Streamable HTTP) deployment:  MCP_AUTH_TOKEN=... docker compose up -d --build
+services:
+  aitg-audit-mcp:
+    build: .
+    image: aitg-audit-mcp:latest
+    command: ["--transport", "http"]
+    restart: unless-stopped
+    ports:
+      # Published on the host's loopback only. Put a TLS reverse proxy in front before exposing it further.
+      - "127.0.0.1:${MCP_PORT:-3333}:3333"
+    environment:
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:?set MCP_AUTH_TOKEN to a long random value}
+      # Clients may pass host paths; they are translated to the mount below.
+      AUDIT_PATH_MAP: ${PROJECTS_DIR}=/workspace
+      # Optional hardening / features:
+      # AUDIT_ALLOWED_TARGET_HOSTS: staging.example.com,host.docker.internal
+      # OWASP_AITG_REF: <tag-or-commit>      # pin the guide version for reproducible audits
+      # GITHUB_TOKEN: ${GITHUB_TOKEN}
+      # AUDIT_JUDGE_BASE_URL: https://api.openai.com/v1
+      # AUDIT_JUDGE_MODEL: gpt-4.1-mini
+      # AUDIT_JUDGE_API_KEY: ${AUDIT_JUDGE_API_KEY}
+    volumes:
+      - ${PROJECTS_DIR:?set PROJECTS_DIR to the absolute host path of the projects to audit}:/workspace:ro
+      - aitg-audit-data:/data
+    extra_hosts:
+      # lets dynamic tests reach apps running on the Docker host as http://host.docker.internal:PORT
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3333/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  aitg-audit-data:

@@ -1,0 +1,17 @@
+aitg-audit-mcp - independent community software
+
+This project is NOT an official OWASP project. It is not affiliated with,
+endorsed by, sponsored by, or maintained by the OWASP Foundation or the
+OWASP AI Testing Guide project team.
+
+At runtime it downloads the publicly published OWASP AI Testing Guide
+(https://github.com/OWASP/www-project-ai-testing-guide), (c) OWASP AI Testing
+Guide contributors, licensed under CC BY-SA 4.0, and uses it as the source of
+test cases. Test selection, generated probes, detectors, scoring and report
+verdicts are this project's own interpretation and are not OWASP guidance.
+
+Two test files from that guide are included unmodified as test fixtures
+(tests/fixtures/AITG-*.md) under CC BY-SA 4.0.
+
+"OWASP" is a registered trademark of the OWASP Foundation, used here only to
+identify the publication the tool reads.

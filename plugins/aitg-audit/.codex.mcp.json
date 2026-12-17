@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "aitg-audit": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "exec docker run -i --rm --pull=missing -v \"${AITG_PROJECT_DIR:-$PWD}:/workspace:ro\" -v aitg-audit-data:/data -e \"AUDIT_PATH_MAP=${AITG_PROJECT_DIR:-$PWD}=/workspace\" -e AITG_TARGET_API_KEY -e AUDIT_JUDGE_BASE_URL -e AUDIT_JUDGE_MODEL -e AUDIT_JUDGE_API_KEY -e GITHUB_TOKEN --add-host=host.docker.internal:host-gateway ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.0"
+      ],
+      "env_vars": [
+        "DOCKER_HOST", "DOCKER_CONTEXT", "DOCKER_CONFIG", "DOCKER_CERT_PATH", "DOCKER_TLS_VERIFY",
+        "AITG_PROJECT_DIR", "AITG_TARGET_API_KEY",
+        "AUDIT_JUDGE_BASE_URL", "AUDIT_JUDGE_MODEL", "AUDIT_JUDGE_API_KEY", "GITHUB_TOKEN"
+      ],
+      "startup_timeout_sec": 300,
+      "tool_timeout_sec": 300
+    }
+  }
+}

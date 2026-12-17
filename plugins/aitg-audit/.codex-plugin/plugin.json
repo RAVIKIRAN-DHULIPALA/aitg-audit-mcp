@@ -1,0 +1,14 @@
+{
+  "name": "aitg-audit",
+  "version": "0.1.0",
+  "description": "Independent (unofficial) MCP server that audits LLM apps and AI agents using the public OWASP AI Testing Guide as its rule source. Not affiliated with or endorsed by the OWASP Foundation. Requires Docker.",
+  "keywords": ["ai-security", "llm", "red-teaming", "prompt-injection", "mcp", "docker"],
+  "mcpServers": "./.codex.mcp.json",
+  "interface": {
+    "displayName": "AITG Audit (unofficial)",
+    "shortDescription": "Audit LLM apps against the public OWASP AI Testing Guide. Not an official OWASP tool.",
+    "developerName": "Ravikiran Dhulipala",
+    "category": "Security",
+    "defaultPrompt": ["Audit this project against the OWASP AI Testing Guide with the aitg-audit tools and give me the report."]
+  }
+}
