@@ -1,6 +1,6 @@
 {
   "name": "aitg-audit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Independent (unofficial) MCP server that audits LLM apps and AI agents using the public OWASP AI Testing Guide as its rule source. Not affiliated with or endorsed by the OWASP Foundation. Requires Docker.",
   "author": {
     "name": "Ravikiran Dhulipala"
@@ -23,7 +23,7 @@
     "target_api_key": {
       "type": "string",
       "title": "Target API key (optional)",
-      "description": "Key for the AI app under test. Reference it in a target header as ${env:AITG_TARGET_API_KEY}.",
+      "description": "Key for the AI app under test. Target request headers can use it; see the README.",
       "sensitive": true,
       "default": ""
     },

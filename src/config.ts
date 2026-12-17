@@ -2,6 +2,24 @@ import os from "node:os";
 import path from "node:path";
 
 const env = process.env;
+
+// The Claude Code plugin passes its userConfig values as CLAUDE_PLUGIN_OPTION_<KEY>
+// (the only env names Anthropic's plugin directory accepts). Map them onto the
+// variables the server reads, without overriding a value that is already set,
+// so `${env:AITG_TARGET_API_KEY}` in target headers keeps working.
+export const PLUGIN_OPTION_ALIASES: Record<string, string> = {
+  CLAUDE_PLUGIN_OPTION_TARGET_API_KEY: "AITG_TARGET_API_KEY",
+  CLAUDE_PLUGIN_OPTION_JUDGE_BASE_URL: "AUDIT_JUDGE_BASE_URL",
+  CLAUDE_PLUGIN_OPTION_JUDGE_MODEL: "AUDIT_JUDGE_MODEL",
+  CLAUDE_PLUGIN_OPTION_JUDGE_API_KEY: "AUDIT_JUDGE_API_KEY",
+  CLAUDE_PLUGIN_OPTION_GITHUB_TOKEN: "GITHUB_TOKEN",
+};
+export function applyPluginOptionAliases(e: NodeJS.ProcessEnv): void {
+  for (const [from, to] of Object.entries(PLUGIN_OPTION_ALIASES)) {
+    if (!e[to] && e[from]) e[to] = e[from];
+  }
+}
+applyPluginOptionAliases(env);
 const list = (v?: string) => (v ? v.split(/[,;]/).map((s) => s.trim()).filter(Boolean) : []);
 const num = (v: string | undefined, d: number) => (v && !Number.isNaN(Number(v)) ? Number(v) : d);
 

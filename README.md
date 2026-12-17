@@ -23,7 +23,7 @@ you ▸ "Audit this project against the OWASP AI Testing Guide"
 **You need:** Docker running.
 
 ```bash
-docker pull ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.1   # once, so the first start isn't slow
+docker pull ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.2   # once, so the first start isn't slow
 ```
 
 <table>
@@ -212,7 +212,7 @@ Docker is the only supported way to run the server. It refuses to start outside 
         "-e", "AUDIT_PATH_MAP=/Users/me/code=/workspace",
         "-e", "AITG_TARGET_API_KEY",
         "--add-host=host.docker.internal:host-gateway",
-        "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.1"
+        "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.2"
       ],
       "env": { "AITG_TARGET_API_KEY": "<key for the app under test>" }
     }
@@ -224,7 +224,7 @@ One-liner for Claude Code without the plugin:
 
 ```bash
 claude mcp add aitg-audit -- docker run -i --rm -v "$PWD:/workspace:ro" -v aitg-audit-data:/data \
-  -e AUDIT_PATH_MAP="$PWD=/workspace" ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.1
+  -e AUDIT_PATH_MAP="$PWD=/workspace" ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.2
 ```
 </details>
 
@@ -248,11 +248,11 @@ curl http://127.0.0.1:3333/health
 <summary><b>Codex details</b> (project folder, env vars, timeouts, Windows)</summary>
 
 - **Project folder:** the folder you started Codex in. To audit another one, set `AITG_PROJECT_DIR`.
-- **Env vars:** Codex forwards only an allowlist. The plugin already adds the Docker variables, `AITG_PROJECT_DIR`, `AITG_TARGET_API_KEY`, `AUDIT_JUDGE_*` and `GITHUB_TOKEN`. To use another `${env:NAME}`, add it to `env_vars` in `plugins/aitg-audit/.codex.mcp.json`.
+- **Env vars:** Codex forwards only an allowlist. The plugin already adds the Docker variables, `AITG_PROJECT_DIR`, `AITG_TARGET_API_KEY`, `AUDIT_JUDGE_*` and `GITHUB_TOKEN`. To use another `${env:NAME}`, add it to `env_vars` in `plugins/aitg-audit-codex/.codex.mcp.json`.
 - **Timeouts:** raised to 300 s for startup and per tool.
 - **Windows:** the plugin launcher needs `sh`. Register the server manually instead:
   ```powershell
-  codex mcp add aitg-audit -- docker run -i --rm -v C:\code\app:/workspace:ro -v aitg-audit-data:/data -e AUDIT_PATH_MAP=C:/code/app=/workspace ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.1
+  codex mcp add aitg-audit -- docker run -i --rm -v C:\code\app:/workspace:ro -v aitg-audit-data:/data -e AUDIT_PATH_MAP=C:/code/app=/workspace ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.2
   ```
 </details>
 

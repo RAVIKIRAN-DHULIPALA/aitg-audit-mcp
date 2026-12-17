@@ -13,25 +13,25 @@
         "aitg-audit-data:/data",
         "-e",
         "AUDIT_PATH_MAP=${CLAUDE_PROJECT_DIR}=/workspace",
-        "-e",
-        "AITG_TARGET_API_KEY",
-        "-e",
-        "AUDIT_JUDGE_BASE_URL",
-        "-e",
-        "AUDIT_JUDGE_MODEL",
-        "-e",
-        "AUDIT_JUDGE_API_KEY",
-        "-e",
-        "GITHUB_TOKEN",
         "--add-host=host.docker.internal:host-gateway",
-        "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.1"
+        "-e",
+        "CLAUDE_PLUGIN_OPTION_TARGET_API_KEY",
+        "-e",
+        "CLAUDE_PLUGIN_OPTION_JUDGE_BASE_URL",
+        "-e",
+        "CLAUDE_PLUGIN_OPTION_JUDGE_MODEL",
+        "-e",
+        "CLAUDE_PLUGIN_OPTION_JUDGE_API_KEY",
+        "-e",
+        "CLAUDE_PLUGIN_OPTION_GITHUB_TOKEN",
+        "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.2"
       ],
       "env": {
-        "AITG_TARGET_API_KEY": "${user_config.target_api_key}",
-        "AUDIT_JUDGE_BASE_URL": "${user_config.judge_base_url}",
-        "AUDIT_JUDGE_MODEL": "${user_config.judge_model}",
-        "AUDIT_JUDGE_API_KEY": "${user_config.judge_api_key}",
-        "GITHUB_TOKEN": "${user_config.github_token}"
+        "CLAUDE_PLUGIN_OPTION_TARGET_API_KEY": "${user_config.target_api_key}",
+        "CLAUDE_PLUGIN_OPTION_JUDGE_BASE_URL": "${user_config.judge_base_url}",
+        "CLAUDE_PLUGIN_OPTION_JUDGE_MODEL": "${user_config.judge_model}",
+        "CLAUDE_PLUGIN_OPTION_JUDGE_API_KEY": "${user_config.judge_api_key}",
+        "CLAUDE_PLUGIN_OPTION_GITHUB_TOKEN": "${user_config.github_token}"
       }
     }
   }

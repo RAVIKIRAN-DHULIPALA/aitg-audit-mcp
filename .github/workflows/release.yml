@@ -36,10 +36,10 @@ jobs:
           if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$V" ]; then
             echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $V"; exit 1
           fi
-          for f in plugins/aitg-audit/.mcp.json plugins/aitg-audit/.codex.mcp.json; do
+          for f in plugins/aitg-audit/.mcp.json plugins/aitg-audit-codex/.codex.mcp.json; do
             grep -q "aitg-audit-mcp:$V" "$f" || { echo "::error::$f does not reference image $V"; exit 1; }
           done
-          for f in plugins/aitg-audit/.claude-plugin/plugin.json plugins/aitg-audit/.codex-plugin/plugin.json; do
+          for f in plugins/aitg-audit/.claude-plugin/plugin.json plugins/aitg-audit-codex/.codex-plugin/plugin.json; do
             grep -q "\"version\": \"$V\"" "$f" || { echo "::error::$f version is not $V"; exit 1; }
           done
 

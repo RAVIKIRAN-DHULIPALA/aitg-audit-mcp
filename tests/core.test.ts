@@ -150,3 +150,19 @@ describe("evaluation", () => {
     expect(evaluateTest(t, base([])).status).toBe("MANUAL_REVIEW");
   });
 });
+
+describe("plugin option env aliases", () => {
+  it("maps CLAUDE_PLUGIN_OPTION_* onto server variables without overriding", async () => {
+    const { applyPluginOptionAliases } = await import("../src/config.js");
+    const e: NodeJS.ProcessEnv = {
+      CLAUDE_PLUGIN_OPTION_TARGET_API_KEY: "t-key",
+      CLAUDE_PLUGIN_OPTION_JUDGE_MODEL: "m",
+      CLAUDE_PLUGIN_OPTION_GITHUB_TOKEN: "",
+      AUDIT_JUDGE_MODEL: "already-set",
+    };
+    applyPluginOptionAliases(e);
+    expect(e.AITG_TARGET_API_KEY).toBe("t-key");
+    expect(e.AUDIT_JUDGE_MODEL).toBe("already-set");
+    expect(e.GITHUB_TOKEN).toBeUndefined();
+  });
+});
