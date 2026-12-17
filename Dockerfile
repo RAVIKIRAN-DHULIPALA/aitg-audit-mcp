@@ -2,7 +2,10 @@
 # Docker is the only supported way to self-host this MCP server.
 
 # ---- build ---------------------------------------------------------------
-FROM node:22-alpine AS build
+# Runs on the builder's native platform: the output (dist/ and production
+# node_modules) is plain JavaScript, so it is identical for amd64 and arm64.
+# This keeps multi-arch builds from running npm and tsc under QEMU.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
