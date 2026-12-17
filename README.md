@@ -28,7 +28,7 @@ you ▸ "Audit this project against the OWASP AI Testing Guide"
 **You need:** Docker running.
 
 ```bash
-docker pull ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.7   # once, so the first start isn't slow
+docker pull ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.8   # once, so the first start isn't slow
 ```
 
 <table>
@@ -238,7 +238,7 @@ Docker is the only supported way to run the server. It refuses to start outside 
         "-e", "AUDIT_PATH_MAP=/Users/me/code=/workspace",
         "-e", "AITG_TARGET_API_KEY",
         "--add-host=host.docker.internal:host-gateway",
-        "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.7"
+        "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.8"
       ],
       "env": { "AITG_TARGET_API_KEY": "<key for the app under test>" }
     }
@@ -250,7 +250,7 @@ One-liner for Claude Code without the plugin:
 
 ```bash
 claude mcp add aitg-audit -- docker run -i --rm -v "$PWD:/workspace:ro" -v aitg-audit-data:/data \
-  -e AUDIT_PATH_MAP="$PWD=/workspace" ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.7
+  -e AUDIT_PATH_MAP="$PWD=/workspace" ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.8
 ```
 </details>
 
@@ -278,7 +278,7 @@ curl http://127.0.0.1:3333/health
 - **Timeouts:** raised to 300 s for startup and per tool.
 - **Windows:** the plugin launcher needs `sh`. Register the server manually instead:
   ```powershell
-  codex mcp add aitg-audit -- docker run -i --rm -v C:\code\app:/workspace:ro -v aitg-audit-data:/data -e AUDIT_PATH_MAP=C:/code/app=/workspace ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.7
+  codex mcp add aitg-audit -- docker run -i --rm -v C:\code\app:/workspace:ro -v aitg-audit-data:/data -e AUDIT_PATH_MAP=C:/code/app=/workspace ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.8
   ```
 </details>
 
