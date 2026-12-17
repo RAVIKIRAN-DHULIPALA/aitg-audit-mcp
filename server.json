@@ -8,11 +8,11 @@
     "source": "github"
   },
   "websiteUrl": "https://github.com/ravikiran-dhulipala/aitg-audit-mcp#readme",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.6",
+      "identifier": "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.7",
       "transport": {
         "type": "stdio"
       },

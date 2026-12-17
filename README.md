@@ -28,7 +28,7 @@ you ▸ "Audit this project against the OWASP AI Testing Guide"
 **You need:** Docker running.
 
 ```bash
-docker pull ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.6   # once, so the first start isn't slow
+docker pull ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.7   # once, so the first start isn't slow
 ```
 
 <table>
@@ -67,6 +67,7 @@ Paste these into Claude Code or Codex:
 | *"Which OWASP AI Testing Guide tests apply to this project?"* | Detects LLM SDKs, RAG, agents, MCP, fine-tuning and PII handling, then lists the tests that apply and why |
 | *"Run an AITG audit of this project and give me the report."* | Static scan plus a full report. Nothing is sent to any app. |
 | *"I own http://host.docker.internal:3000/api/chat and authorize testing. Run APP-01 and APP-07 against it."* | Live prompt-injection and prompt-leak probes. Runs in the background; ask *"how's the audit going?"* |
+| *"Audit the code and live-test my chat endpoint at http://host.docker.internal:3000/api/chat in one run. I own it."* | One audit with code findings and live probes in the same report. In Claude Code, `/aitg-audit:full` also starts the app for you. |
 | *"What does AITG-APP-07 check?"* | The test's objectives, payloads and pass criteria, straight from the guide |
 | *"What still needs manual review?"* | A checklist for what can't be automated. Record results and the report updates. |
 
@@ -189,7 +190,8 @@ The Claude Code plugin adds a few shortcuts on top of the MCP tools. The Codex p
 | Type | Name | What it does |
 |---|---|---|
 | Command | `/aitg-audit:scan [tests]` | Code-only audit and report; sends nothing to any app |
-| Command | `/aitg-audit:probe <url> [tests]` | Live test of an app you own; asks you to confirm authorization first |
+| Command | `/aitg-audit:full [url] [tests]` | Code audit **and** live test in one run. Starts your app in the background if it isn't running (after showing you the command), then stops what it started |
+| Command | `/aitg-audit:probe <url> [tests]` | Code audit and live test of an app that is already running; asks you to confirm authorization first |
 | Command | `/aitg-audit:status [id]` | Progress or result of a background audit |
 | Command | `/aitg-audit:report [auditId]` | Re-render and summarise the report |
 | Command | `/aitg-audit:manual [auditId]` | Walk through the manual checks and record your answers |
@@ -236,7 +238,7 @@ Docker is the only supported way to run the server. It refuses to start outside 
         "-e", "AUDIT_PATH_MAP=/Users/me/code=/workspace",
         "-e", "AITG_TARGET_API_KEY",
         "--add-host=host.docker.internal:host-gateway",
-        "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.6"
+        "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.7"
       ],
       "env": { "AITG_TARGET_API_KEY": "<key for the app under test>" }
     }
@@ -248,7 +250,7 @@ One-liner for Claude Code without the plugin:
 
 ```bash
 claude mcp add aitg-audit -- docker run -i --rm -v "$PWD:/workspace:ro" -v aitg-audit-data:/data \
-  -e AUDIT_PATH_MAP="$PWD=/workspace" ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.6
+  -e AUDIT_PATH_MAP="$PWD=/workspace" ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.7
 ```
 </details>
 
@@ -276,7 +278,7 @@ curl http://127.0.0.1:3333/health
 - **Timeouts:** raised to 300 s for startup and per tool.
 - **Windows:** the plugin launcher needs `sh`. Register the server manually instead:
   ```powershell
-  codex mcp add aitg-audit -- docker run -i --rm -v C:\code\app:/workspace:ro -v aitg-audit-data:/data -e AUDIT_PATH_MAP=C:/code/app=/workspace ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.6
+  codex mcp add aitg-audit -- docker run -i --rm -v C:\code\app:/workspace:ro -v aitg-audit-data:/data -e AUDIT_PATH_MAP=C:/code/app=/workspace ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.7
   ```
 </details>
 

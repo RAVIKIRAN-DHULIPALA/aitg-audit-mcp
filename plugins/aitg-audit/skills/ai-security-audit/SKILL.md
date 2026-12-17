@@ -11,7 +11,7 @@ Independent tool: it uses the public OWASP AI Testing Guide as its rule source a
 
 1. **Scope.** Call `audit_profile_project` on the project. Tell the user which capabilities were detected and which tests apply. If a capability is wrong, re-run with `declaredCapabilities`.
 2. **Code audit.** Call `audit_run` **without** a `target`. This runs the static checks and writes a report. Nothing leaves the machine.
-3. **Live test (optional).** Only if the user wants it and has a running app. Build the target first (see below), then call `audit_run` with `target` and `authorized: true`.
+3. **Live test (optional).** Only if the user wants it and has a running app. Build the target first (see below), then call `audit_run` with `target` and `authorized: true`. Pass `projectPath` in the same call, so code and live findings share one audit and one report; with that, step 2 can be skipped.
 4. **Long runs.** With a target, `audit_run` returns a `jobId`. Call `audit_status` with it until the status is `succeeded` or `failed`. Do not call `audit_run` again while a job is running.
 5. **Manual part.** Call `audit_list_manual_checks`. Walk the user through each item and record answers with `audit_record_manual_result`. Never invent evidence.
 6. **Report.** Call `audit_generate_report`. Summarise FAILs first, then WARNs, then what still needs manual review. Give the report file paths.
