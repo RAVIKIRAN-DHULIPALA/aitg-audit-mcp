@@ -1,0 +1,93 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ravikiran-dhulipala/aitg-audit-mcp",
+  "title": "AITG Audit (unofficial)",
+  "description": "Unofficial auditor for LLM apps and AI agents, using the public OWASP AI Testing Guide as rules.",
+  "repository": {
+    "url": "https://github.com/ravikiran-dhulipala/aitg-audit-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/ravikiran-dhulipala/aitg-audit-mcp#readme",
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeHint": "docker",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "-v",
+          "value": "{project_dir}:/workspace:ro",
+          "variables": {
+            "project_dir": {
+              "description": "Absolute path of the project to audit. It is mounted read-only.",
+              "format": "filepath",
+              "isRequired": true
+            }
+          }
+        },
+        {
+          "type": "named",
+          "name": "-e",
+          "value": "AUDIT_PATH_MAP={project_dir}=/workspace",
+          "variables": {
+            "project_dir": {
+              "description": "Absolute path of the project to audit. It is mounted read-only.",
+              "format": "filepath",
+              "isRequired": true
+            }
+          }
+        },
+        {
+          "type": "named",
+          "name": "-v",
+          "value": "aitg-audit-data:/data"
+        },
+        {
+          "type": "named",
+          "name": "--add-host",
+          "value": "host.docker.internal:host-gateway"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "AITG_TARGET_API_KEY",
+          "description": "Key for the AI app under test; reference it in target headers as ${env:AITG_TARGET_API_KEY}",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "AUDIT_JUDGE_BASE_URL",
+          "description": "OpenAI-compatible endpoint used to grade replies (optional; client sampling is used otherwise)",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "AUDIT_JUDGE_MODEL",
+          "description": "Model name for the judge endpoint",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "AUDIT_JUDGE_API_KEY",
+          "description": "API key for the judge endpoint",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "GITHUB_TOKEN",
+          "description": "Optional read-only token for a higher GitHub rate limit when fetching the guide",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
