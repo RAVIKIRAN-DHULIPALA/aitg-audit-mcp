@@ -1,0 +1,17 @@
+{
+  "name": "aitg-tools",
+  "owner": {
+    "name": "Ravikiran Dhulipala"
+  },
+  "metadata": {
+    "description": "Independent tools for auditing LLM apps and AI agents. Not affiliated with or endorsed by the OWASP Foundation."
+  },
+  "plugins": [
+    {
+      "name": "aitg-audit",
+      "source": "./plugins/aitg-audit-codex",
+      "description": "Audit LLM apps and AI agents using the public OWASP AI Testing Guide as a rule source (unofficial, independent tool). Requires Docker.",
+      "category": "security"
+    }
+  ]
+}
