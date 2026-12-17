@@ -13,7 +13,7 @@ import { CAPABILITIES, Capability } from "./project/profile.js";
 import { DISCLAIMER } from "./config.js";
 
 export const SERVER_NAME = "aitg-audit";
-export const SERVER_VERSION = "0.1.2";
+export const SERVER_VERSION = "0.1.3";
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 const json = (o: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(o, null, 2) }] });
