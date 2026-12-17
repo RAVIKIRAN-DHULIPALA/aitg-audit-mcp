@@ -1,6 +1,6 @@
 {
   "name": "aitg-audit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Independent (unofficial) MCP server that audits LLM apps and AI agents using the public OWASP AI Testing Guide as its rule source. Not affiliated with or endorsed by the OWASP Foundation. Requires Docker.",
   "author": {
     "name": "Ravikiran Dhulipala"

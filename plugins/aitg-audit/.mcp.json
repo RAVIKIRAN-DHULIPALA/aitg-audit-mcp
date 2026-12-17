@@ -24,7 +24,7 @@
         "-e",
         "GITHUB_TOKEN",
         "--add-host=host.docker.internal:host-gateway",
-        "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.0"
+        "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.1"
       ],
       "env": {
         "AITG_TARGET_API_KEY": "${user_config.target_api_key}",
