@@ -303,6 +303,7 @@ Everything is optional. The defaults work.
 | `Target host '…' is not in AUDIT_ALLOWED_TARGET_HOSTS` | Add the host to that variable, or unset it |
 | `Unknown test selection` | Use IDs like `APP-01`, `AITG-APP-01` or a pillar like `INF` |
 | Many INCONCLUSIVE results | Enable a judge: your client's sampling, or `AUDIT_JUDGE_*` |
+| Windows: the Claude Code plugin won't start | The plugin's launcher is a `sh` script. Install Git for Windows so `sh` is on your PATH, or register the server with the `claude mcp add … docker run …` command under [Other ways to run it](#-other-ways-to-run-it). |
 | `docker pull` is denied | The image may still be private. Ask the maintainer, or run `docker login ghcr.io`. |
 | Where are my reports? | Returned inline, and written to `/data/reports`. Mount `-v ./reports:/data/reports` to get the files on the host. |
 
