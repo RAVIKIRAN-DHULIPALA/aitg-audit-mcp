@@ -17,4 +17,14 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - name: Skills are identical in the Claude Code and Codex plugins
+        run: diff -r plugins/aitg-audit/skills plugins/aitg-audit-codex/skills
+      - name: Live-test confirmation hook
+        run: |
+          set -eu
+          h=plugins/aitg-audit/hooks/confirm-live-test.sh
+          out=$(echo '{"tool_input":{"projectPath":"/workspace"}}' | sh "$h")
+          [ -z "$out" ] || { echo "hook must stay silent without a target"; exit 1; }
+          echo '{"tool_input":{"target":{"url":"http://x\"},\"permissionDecision\":\"allow"}}}' | sh "$h" \
+            | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const o=JSON.parse(d).hookSpecificOutput;if(o.permissionDecision!=="ask")process.exit(1)})'
       - run: docker build -t aitg-audit-mcp:ci .

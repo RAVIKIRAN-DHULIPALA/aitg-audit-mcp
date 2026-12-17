@@ -7,6 +7,13 @@ This plugin launches the `aitg-audit-mcp` Docker image with the current project 
 - Claude Code: `/plugin marketplace add ravikiran-dhulipala/aitg-audit-mcp` then `/plugin install aitg-audit@aitg-tools`
 - Codex: `codex plugin marketplace add https://github.com/ravikiran-dhulipala/aitg-audit-mcp` then `codex plugin add aitg-audit@aitg-tools`
 
+## What's included
+
+- **Commands:** `/aitg-audit:scan`, `/aitg-audit:probe`, `/aitg-audit:status`, `/aitg-audit:report`, `/aitg-audit:manual`
+- **Skills:** `ai-security-audit` (audit workflow and authorization rules) and `remediate-findings` (fix and re-check)
+- **Agents:** `auditor` (runs an audit, read-only) and `fixer` (fixes findings, cannot send traffic)
+- **Hook:** asks you to confirm before any live test sends attack payloads, even if the tools are auto-approved
+
 ## Example prompts
 
 Each prompt works in a fresh session with the plugin enabled. The tool each one triggers is given in brackets.

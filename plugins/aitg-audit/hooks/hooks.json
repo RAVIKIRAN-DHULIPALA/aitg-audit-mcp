@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__plugin_aitg-audit_aitg-audit__(audit_run|audit_dynamic_test)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/confirm-live-test.sh"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
