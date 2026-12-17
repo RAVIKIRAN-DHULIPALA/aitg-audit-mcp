@@ -324,6 +324,8 @@ Everything is optional. The defaults work.
 | You see | Fix |
 |---|---|
 | The server times out on first start | `docker pull` the image first |
+| The container exits straight away, status `Exited (0)` or `(1)`, with no obvious error | It's a stdio server: it needs `docker run -i` and an MCP client on stdin. Don't use `-d` or Docker Desktop's ▶ Run button. For an always-on container use HTTP (`--transport http` with `MCP_AUTH_TOKEN`, see `docker-compose.yml`). Since 0.1.8 the log says this. |
+| HTTP container exits with `Refusing to listen on 0.0.0.0 without MCP_AUTH_TOKEN` | Set `MCP_AUTH_TOKEN` to a long random value. `docker compose up` asks for it. |
 | An error mentioning *"localhost is the container itself"* | Target `http://host.docker.internal:PORT` instead of `localhost` |
 | `Path … is outside AUDIT_ALLOWED_ROOTS` | Only the mounted project is visible. Pass a `/workspace/...` path, or set `AUDIT_PATH_MAP`. |
 | `Target host '…' is not in AUDIT_ALLOWED_TARGET_HOSTS` | Add the host to that variable, or unset it |
@@ -331,7 +333,7 @@ Everything is optional. The defaults work.
 | Many INCONCLUSIVE results | Enable a judge: your client's sampling, or `AUDIT_JUDGE_*` |
 | Windows: the Claude Code plugin won't start | The plugin's launcher is a `sh` script. Install Git for Windows so `sh` is on your PATH, or register the server with the `claude mcp add … docker run …` command under [Other ways to run it](#-other-ways-to-run-it). |
 | `docker pull` is denied | The image may still be private. Ask the maintainer, or run `docker login ghcr.io`. |
-| Where are my reports? | Returned inline, and written to `/data/reports`. Mount `-v ./reports:/data/reports` to get the files on the host. |
+| Where are my reports? | Returned inline, and written to `/data/reports` in the `aitg-audit-data` volume. Copy them out with `docker run --rm -v aitg-audit-data:/data -v "$PWD:/out" alpine cp -r /data/reports /out/aitg-reports`. (Mounting a host folder on `/data/reports` fails on Linux unless it is writable by UID 1000.) |
 
 ---
 

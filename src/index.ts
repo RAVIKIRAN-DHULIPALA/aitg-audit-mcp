@@ -41,6 +41,24 @@ async function startStdio() {
   const server = createServer();
   await server.connect(new StdioServerTransport());
   log(`v${SERVER_VERSION} running on stdio`);
+  if (process.stdin.isTTY) {
+    log("Waiting for an MCP client on stdin. This is not an interactive shell: start it from an MCP client (Claude Code, Codex), or use --transport http.");
+  }
+  // Without `docker run -i` (or with -d, or Docker Desktop's Run button) stdin is closed
+  // from the start and the server would exit 0 with no hint. Say why and fail instead.
+  let received = false;
+  process.stdin.once("data", () => (received = true));
+  process.stdin.once("end", () => {
+    if (received) return;
+    log(
+      "stdin closed before any MCP message arrived, so the server is exiting.\n" +
+        "  This is a stdio MCP server: an MCP client must start it and keep stdin open.\n" +
+        "  - Manual run: add -i         docker run -i --rm ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1\n" +
+        "  - Don't use -d or Docker Desktop's Run button for stdio mode.\n" +
+        "  - For a long-running container, use HTTP: --transport http with MCP_AUTH_TOKEN set (see docker-compose.yml).",
+    );
+    process.exit(1);
+  });
 }
 
 function readJson(req: IncomingMessage, limit = 4 * 1024 * 1024): Promise<unknown> {
