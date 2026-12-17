@@ -7,7 +7,7 @@
 # CLAUDE_PLUGIN_OPTION_* hold the plugin's optional settings (see .mcp.json).
 set -eu
 
-IMAGE="ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.8"
+IMAGE="ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.8@sha256:0044405b1f60cd6a37e6e7d6a4ac9467974ff525c1eae1ef742ce0f2bef59db8"
 
 exec docker run -i --rm --pull=missing \
   -v "$CLAUDE_PROJECT_DIR:/workspace:ro" \
