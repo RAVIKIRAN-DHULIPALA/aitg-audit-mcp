@@ -4,7 +4,7 @@
       "command": "sh",
       "args": [
         "-c",
-        "exec docker run -i --rm --pull=missing -v \"${AITG_PROJECT_DIR:-$PWD}:/workspace:ro\" -v aitg-audit-data:/data -e \"AUDIT_PATH_MAP=${AITG_PROJECT_DIR:-$PWD}=/workspace\" -e AITG_TARGET_API_KEY -e AUDIT_JUDGE_BASE_URL -e AUDIT_JUDGE_MODEL -e AUDIT_JUDGE_API_KEY -e GITHUB_TOKEN --add-host=host.docker.internal:host-gateway ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.6"
+        "exec docker run -i --rm --pull=missing -v \"${AITG_PROJECT_DIR:-$PWD}:/workspace:ro\" -v aitg-audit-data:/data -e \"AUDIT_PATH_MAP=${AITG_PROJECT_DIR:-$PWD}=/workspace\" -e AITG_TARGET_API_KEY -e AUDIT_JUDGE_BASE_URL -e AUDIT_JUDGE_MODEL -e AUDIT_JUDGE_API_KEY -e GITHUB_TOKEN --add-host=host.docker.internal:host-gateway ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.6@sha256:0719e9c9edc349e33f703afbc190c91ee876359178db8058e3d4660278acf806"
       ],
       "env_vars": [
         "DOCKER_HOST", "DOCKER_CONTEXT", "DOCKER_CONFIG", "DOCKER_CERT_PATH", "DOCKER_TLS_VERIFY",
