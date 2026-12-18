@@ -7,7 +7,7 @@
           {
             "type": "command",
             "command": "docker",
-            "args": ["run", "-i", "--rm", "--pull=missing", "--network=none", "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.10", "--hook", "confirm-live-test"],
+            "args": ["run", "-i", "--rm", "--pull=missing", "--network=none", "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.10@sha256:5df6749dd5ec491d975e641d40a21a9f17903874b3314b66387bef777db58d83", "--hook", "confirm-live-test"],
             "timeout": 60
           }
         ]
