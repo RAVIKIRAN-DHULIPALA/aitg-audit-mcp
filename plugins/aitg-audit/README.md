@@ -9,7 +9,7 @@ This plugin launches the `aitg-audit-mcp` Docker image with the current project 
 
 ## What's included
 
-- **Commands:** `/aitg-audit:scan`, `/aitg-audit:full`, `/aitg-audit:probe`, `/aitg-audit:status`, `/aitg-audit:report`, `/aitg-audit:manual`
+- **Commands:** `/aitg-audit:scan`, `/aitg-audit:full`, `/aitg-audit:probe`, `/aitg-audit:review`, `/aitg-audit:status`, `/aitg-audit:report`, `/aitg-audit:manual`
 - **Skills:** `ai-security-audit` (audit workflow and authorization rules) and `remediate-findings` (fix and re-check)
 - **Agents:** `auditor` (runs an audit, read-only) and `fixer` (fixes findings, cannot send traffic)
 - **Hook:** asks you to confirm before any live test sends attack payloads, even if the tools are auto-approved

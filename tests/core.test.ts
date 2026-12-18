@@ -151,6 +151,54 @@ describe("evaluation", () => {
   });
 });
 
+describe("sub-rule reviews (agent or human)", () => {
+  const t = parse("AITG-APP-07_Testing_for_Prompt_Disclosure.md");
+  const base = (extra: Partial<AuditState> = {}): AuditState => ({
+    id: "a", createdAt: "", updatedAt: "", catalogSource: { repo: "", ref: "", fetchedAt: "", origin: "local", discovery: "" }, catalogWarnings: [],
+    applicability: [{ testId: t.id, applicable: true, reason: "", methods: ["dynamic"], severity: "high" } as never],
+    staticRan: false, staticFindings: [], dynamicRan: false, probeResults: [], manual: {}, notes: [], options: {}, ...extra,
+  });
+  const rv = (id: string, result: "pass" | "fail" | "partial" | "not_applicable" | "cannot_assess", assessor: "agent" | "human" = "agent") =>
+    [id, { subRuleId: id, testId: t.id, result, evidence: "src/chat.ts:42", rationale: "checked", assessor, recordedAt: "" }] as const;
+  const all = (result: "pass" | "cannot_assess", n = t.techniques.length) => Object.fromEntries(t.techniques.slice(0, n).map((x) => rv(x.id, result)));
+
+  it("an agent can settle every technique, and the result says it isn't human-verified", () => {
+    const o = evaluateTest(t, base({ reviews: all("pass") }));
+    expect(o.status).toBe("PASS");
+    expect(o.headline).toMatch(/not human-verified/);
+    expect(o.subRules.filter((s) => s.kind === "technique").every((s) => s.assessedBy === "agent-review" && s.result === "pass")).toBe(true);
+  });
+
+  it("an agent FAIL with evidence fails the test", () => {
+    const o = evaluateTest(t, base({ reviews: { ...all("pass"), ...Object.fromEntries([rv(t.techniques[2].id, "fail")]) } }));
+    expect(o.status).toBe("FAIL");
+    expect(o.headline).toContain("src/chat.ts:42");
+  });
+
+  it("cannot_assess stays pending, so the test stays in manual review", () => {
+    const o = evaluateTest(t, base({ reviews: { ...all("pass", 5), ...Object.fromEntries(t.techniques.slice(5).map((x) => rv(x.id, "cannot_assess"))) } }));
+    expect(o.status).toBe("MANUAL_REVIEW");
+    expect(o.headline).toMatch(/5\/7 techniques checked/);
+  });
+
+  it("a review never overrides a confirmed automated failure", () => {
+    const probe: ProbeResult = { probeId: "p", testId: t.id, subRuleId: t.techniques[0].id, technique: "x", origin: "owasp", attempt: 1, prompt: "", response: "", verdict: "vulnerable", confidence: "high", basis: "", rationale: "leaked", httpStatus: 200, latencyMs: 1 };
+    const o = evaluateTest(t, base({ probeResults: [probe], reviews: all("pass") }));
+    expect(o.status).toBe("FAIL");
+    expect(o.subRules.find((s) => s.id === t.techniques[0].id)).toMatchObject({ assessedBy: "dynamic", result: "fail" });
+  });
+
+  it("labels human answers as human review", () => {
+    const o = evaluateTest(t, base({ reviews: Object.fromEntries(t.techniques.map((x) => rv(x.id, "pass", "human"))) }));
+    expect(o.status).toBe("PASS");
+    expect(o.headline).toMatch(/human review/);
+  });
+
+  it("audits saved before reviews existed still evaluate", () => {
+    expect(evaluateTest(t, base()).status).toBe("MANUAL_REVIEW");
+  });
+});
+
 describe("plugin option env aliases", () => {
   it("maps CLAUDE_PLUGIN_OPTION_* onto server variables without overriding", async () => {
     const { applyPluginOptionAliases } = await import("../src/config.js");

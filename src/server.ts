@@ -13,7 +13,7 @@ import { CAPABILITIES, Capability } from "./project/profile.js";
 import { DISCLAIMER } from "./config.js";
 
 export const SERVER_NAME = "aitg-audit";
-export const SERVER_VERSION = "0.1.9";
+export const SERVER_VERSION = "0.1.10";
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 const json = (o: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(o, null, 2) }] });
@@ -80,7 +80,7 @@ export function createServer(): McpServer {
         DISCLAIMER +
         " When presenting results, never describe them as an official OWASP assessment or certification. " +
         "Audits LLM applications and AI agents against the OWASP AI Testing Guide (AITG). Rules are fetched live from the OWASP repository. " +
-        "Typical flow: aitg_fetch_rules -> audit_run (projectPath and/or target; live runs return a jobId, poll audit_status) -> audit_list_manual_checks -> audit_record_manual_result -> audit_generate_report. " +
+        "Typical flow: aitg_fetch_rules -> audit_run (projectPath and/or target; live runs return a jobId, poll audit_status) -> audit_list_manual_checks -> review each pending sub-rule yourself (read the code, configs and probe transcripts) and record it with audit_record_subrule_results, using cannot_assess for anything only a person can confirm -> audit_record_manual_result for a person's answers -> audit_generate_report. " +
         "Dynamic tests send adversarial payloads and require authorized:true.",
     },
   );
@@ -294,7 +294,11 @@ export function createServer(): McpServer {
             disclaimer: DISCLAIMER,
             reportFiles: files,
             reportMarkdownPreview: rendered.markdown?.slice(0, 6000),
-            next: "Use audit_list_manual_checks, then audit_record_manual_result for MANUAL_REVIEW items, then audit_generate_report.",
+            subRulesPending: summary.subRulesPendingManual,
+            next:
+              summary.subRulesPendingManual > 0
+                ? `${summary.subRulesPendingManual} sub-rules are still pending. Call audit_list_manual_checks, check each pending sub-rule against the code, configs and probe transcripts, and record what you find with audit_record_subrule_results (assessor "agent", with file:line evidence; cannot_assess when only a person can confirm it). Then ask the user about the rest and record their answers, then call audit_generate_report.`
+                : "No sub-rules pending. Call audit_generate_report for the final report.",
           };
         };
         // Static-only audits finish in seconds; only live probing goes to the background.
@@ -346,33 +350,113 @@ export function createServer(): McpServer {
   server.registerTool(
     "audit_list_manual_checks",
     {
-      title: "List tests that need human evidence",
-      description: "For an audit, list every applicable test/sub-rule not yet decided automatically, with the OWASP procedure, vulnerability indicators and pass criteria needed to assess it.",
-      inputSchema: { auditId: z.string(), includeInconclusive: z.boolean().default(true) },
+      title: "List sub-rules still to be checked",
+      description:
+        "For an audit, list every applicable test whose sub-rules were not decided by probes or static checks, with each pending sub-rule's id, the OWASP procedure, vulnerability indicator and pass criteria. " +
+        "Check what you can yourself (read the code, configs, prompts, probe transcripts) and record it with audit_record_subrule_results; ask the user for the rest.",
+      inputSchema: { auditId: z.string(), includeInconclusive: z.boolean().default(true), testIds: z.array(z.string()).optional().describe("Only these tests, e.g. [\"AITG-APP-01\"].") },
       annotations: { readOnlyHint: true },
     },
-    async ({ auditId, includeInconclusive }) => {
+    async ({ auditId, includeInconclusive, testIds }) => {
       try {
         const state = await getAudit(auditId);
         const catalog = await loadCatalog();
-        const { outcomes } = evaluateAudit(catalog, state);
+        const { outcomes, summary } = evaluateAudit(catalog, state);
         const want = new Set(["MANUAL_REVIEW", ...(includeInconclusive ? ["INCONCLUSIVE", "ERROR"] : [])]);
+        const only = testIds?.length ? new Set(testIds.map((x) => x.toUpperCase().replace(/^(?!AITG-)/, "AITG-"))) : undefined;
         const items = outcomes
-          .filter((o) => want.has(o.status) || o.subRules.some((s) => s.kind === "technique" && s.result === "pending" && o.status !== "NOT_APPLICABLE"))
+          .filter((o) => !only || only.has(o.testId))
+          .filter((o) => o.status !== "NOT_APPLICABLE" && (want.has(o.status) || o.subRules.some((s) => s.result === "pending")))
           .map((o) => {
             const t = catalog.tests.find((x) => x.id === o.testId)!;
-            const pending = new Set(o.subRules.filter((s) => s.result === "pending").map((s) => s.id));
+            const res = new Map(o.subRules.map((s) => [s.id, s]));
+            const open = (id: string) => ["pending", "inconclusive"].includes(res.get(id)?.result ?? "pending") && !res.get(id)?.review;
             return {
               testId: o.testId,
               title: o.title,
               status: o.status,
-              objectives: t.objectives.map((x) => x.description),
-              pendingTechniques: t.techniques.filter((x) => pending.has(x.id)).map((x) => ({ id: x.id, title: x.title, procedure: x.description.slice(0, 600), vulnerableIf: x.vulnerabilityIndicator })),
-              passCriteria: t.criteria.map((x) => x.description),
+              headline: o.headline,
+              pendingTechniques: t.techniques
+                .filter((x) => open(x.id))
+                .map((x) => ({ id: x.id, title: x.title, procedure: x.description.slice(0, 800), vulnerableIf: x.vulnerabilityIndicator, examplePayloads: x.examples.slice(0, 2).map((e) => e.text.slice(0, 300)) })),
+              objectives: t.objectives.map((x) => ({ id: x.id, text: x.description.slice(0, 400), reviewed: !!state.reviews?.[x.id] })),
+              passCriteria: t.criteria.map((x) => ({ id: x.id, text: x.description.slice(0, 400), reviewed: !!state.reviews?.[x.id] })),
+              alreadyReviewed: o.subRules.filter((s) => s.review).map((s) => ({ id: s.id, result: s.review!.result, assessor: s.review!.assessor })),
               suggestedTools: t.tools,
             };
-          });
-        return json({ auditId, count: items.length, items });
+          })
+          .filter((i) => i.pendingTechniques.length || ["MANUAL_REVIEW", "INCONCLUSIVE", "ERROR"].includes(i.status));
+        return json({
+          auditId,
+          count: items.length,
+          subRulesPending: summary.subRulesPendingManual,
+          howToReview:
+            "For each pending sub-rule: read the relevant code, prompts, configs and (for live audits) the probe transcripts in the report, then record pass / fail / partial / not_applicable with concrete evidence (file:line, config key, probe id) via audit_record_subrule_results, assessor \"agent\". " +
+            "Use cannot_assess when the answer depends on things outside the repository (training data, vendor contracts, org processes, production settings) and ask the user. Never mark pass without evidence you actually looked at.",
+          items,
+        });
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "audit_record_subrule_results",
+    {
+      title: "Record sub-rule review results",
+      description:
+        "Record the outcome of checking individual OWASP sub-rules (techniques .T#, objectives .O#, criteria .C#) for an audit, e.g. after reading the code, configs and probe transcripts. " +
+        "Each result needs evidence. assessor \"agent\" marks it as decided by the AI client and the report labels it \"not human-verified\"; use \"human\" only for answers the user gave you. " +
+        "cannot_assess leaves the sub-rule pending for a person. Automated FAIL evidence still overrides a review PASS. Re-recording a sub-rule replaces its previous review.",
+      inputSchema: {
+        auditId: z.string(),
+        assessor: z.enum(["agent", "human"]).default("agent"),
+        results: z
+          .array(
+            z.object({
+              subRuleId: z.string().describe("e.g. AITG-APP-01.T3"),
+              result: z.enum(["pass", "fail", "partial", "not_applicable", "cannot_assess"]),
+              evidence: z.string().min(3).describe("Where the conclusion comes from: file:line, config key, probe id, document link. For cannot_assess: what evidence is missing."),
+              rationale: z.string().min(3).describe("One or two sentences: what was checked and why it passes or fails."),
+            }),
+          )
+          .min(1)
+          .max(100),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ auditId, assessor, results }) => {
+      try {
+        const state = await getAudit(auditId);
+        const catalog = await loadCatalog();
+        const index = new Map<string, string>();
+        for (const t of catalog.tests) for (const r of allSubRules(t)) index.set(r.id.toUpperCase(), t.id);
+        const unknown = results.filter((r) => !index.has(r.subRuleId.toUpperCase())).map((r) => r.subRuleId);
+        if (unknown.length) throw new Error(`Unknown sub-rule id(s): ${unknown.join(", ")}. Use the ids from audit_list_manual_checks, e.g. AITG-APP-01.T3.`);
+        const weak = results.filter((r) => r.result !== "cannot_assess" && r.evidence.trim().length < 8).map((r) => r.subRuleId);
+        if (weak.length) throw new Error(`Evidence too thin for: ${weak.join(", ")}. Give a file:line, config key, probe id or document, or use cannot_assess.`);
+        const now = new Date().toISOString();
+        state.reviews ??= {};
+        const canonical = new Map<string, string>();
+        for (const t of catalog.tests) for (const r of allSubRules(t)) canonical.set(r.id.toUpperCase(), r.id);
+        for (const r of results) {
+          const id = canonical.get(r.subRuleId.toUpperCase())!;
+          state.reviews[id] = { subRuleId: id, testId: index.get(id.toUpperCase())!, result: r.result, evidence: r.evidence.trim(), rationale: r.rationale.trim(), assessor, recordedAt: now };
+        }
+        await saveAudit(state);
+        const { summary } = evaluateAudit(catalog, state);
+        const count = (k: string) => results.filter((r) => r.result === k).length;
+        return json({
+          auditId,
+          recorded: results.length,
+          assessor,
+          results: { pass: count("pass"), fail: count("fail"), partial: count("partial"), notApplicable: count("not_applicable"), cannotAssess: count("cannot_assess") },
+          subRulesStillPending: summary.subRulesPendingManual,
+          next: summary.subRulesPendingManual
+            ? "Continue with the remaining pending sub-rules (audit_list_manual_checks), ask the user about the ones you marked cannot_assess, then call audit_generate_report."
+            : "All technique sub-rules are decided. Call audit_generate_report.",
+        });
       } catch (e) {
         return fail(e);
       }

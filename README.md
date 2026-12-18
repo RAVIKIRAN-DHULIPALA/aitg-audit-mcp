@@ -28,7 +28,7 @@ you ▸ "Audit this project against the OWASP AI Testing Guide"
 **You need:** Docker running.
 
 ```bash
-docker pull ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.9   # once, so the first start isn't slow
+docker pull ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.10   # once, so the first start isn't slow
 ```
 
 <table>
@@ -69,7 +69,7 @@ Paste these into Claude Code or Codex:
 | *"I own http://host.docker.internal:3000/api/chat and authorize testing. Run APP-01 and APP-07 against it."* | Live prompt-injection and prompt-leak probes. Runs in the background; ask *"how's the audit going?"* |
 | *"Audit the code and live-test my chat endpoint at http://host.docker.internal:3000/api/chat in one run. I own it."* | One audit with code findings and live probes in the same report. In Claude Code, `/aitg-audit:full` also starts the app for you. |
 | *"What does AITG-APP-07 check?"* | The test's objectives, payloads and pass criteria, straight from the guide |
-| *"What still needs manual review?"* | A checklist for what can't be automated. Record results and the report updates. |
+| *"Review the pending sub-rules and tell me what only I can answer."* | Your agent checks each sub-rule the probes and static checks couldn't decide against your code, configs and transcripts, records it with evidence, and asks you only about the rest |
 
 > [!TIP]
 > Testing an app running on your machine? Use `host.docker.internal`, not `localhost`. Inside the container, `localhost` is the container itself.
@@ -90,7 +90,7 @@ flowchart LR
 
 - **🔄 Always-current rules.** Fetched from the OWASP repo on each run and cached for 24 h, so new tests are picked up without an update.
 - **🎯 Only relevant tests.** Each skipped test gets a one-line reason.
-- **🧪 Three kinds of evidence:** live probes (OWASP payloads plus marker and canary probes), static code checks with `file:line` evidence, and a guided manual checklist.
+- **🧪 Four kinds of evidence:** live probes (OWASP payloads plus marker and canary probes), static code checks with `file:line` evidence, sub-rule reviews by your AI agent (Claude Code, Codex) with `file:line` evidence, and your own answers for what only a person can know.
 - **📋 Down to sub-rules.** The report shows how every objective, technique and criterion was covered.
 
 ### Verdicts at a glance
@@ -112,6 +112,8 @@ flowchart LR
 3. **Heuristics**: refusals and caveats count as a *low-confidence* safe. Anything else is inconclusive.
 
 Static checks alone can FAIL or WARN a test, but never PASS it. A manual PASS never overrides automated FAIL evidence.
+
+**Sub-rules nothing automatic can decide** (for example "is the system prompt free of secrets?", "are tool calls authorized?") are `pending` after `audit_run`. Your agent reviews them with `audit_list_manual_checks` and `audit_record_subrule_results`, citing `file:line`. The report labels these **agent-review, not human-verified**; anything that depends on what's outside the repo (training data, vendor terms, production settings) is marked `cannot_assess` and left for you. Your answers are recorded as **human-review**.
 </details>
 
 <details>
@@ -194,7 +196,8 @@ The Claude Code plugin adds a few shortcuts on top of the MCP tools. The Codex p
 | Command | `/aitg-audit:probe <url> [tests]` | Code audit and live test of an app that is already running; asks you to confirm authorization first |
 | Command | `/aitg-audit:status [id]` | Progress or result of a background audit |
 | Command | `/aitg-audit:report [auditId]` | Re-render and summarise the report |
-| Command | `/aitg-audit:manual [auditId]` | Walk through the manual checks and record your answers |
+| Command | `/aitg-audit:review [auditId] [tests]` | Check every pending sub-rule against your code, configs and transcripts, record each with evidence, and list what only you can answer |
+| Command | `/aitg-audit:manual [auditId]` | Ask you the questions only a person can answer, and record your answers |
 | Skill | `ai-security-audit` | Loads automatically when you ask to audit or red-team an AI app: the workflow, authorization rules and how to build a target from your code |
 | Skill | `remediate-findings` | Loads when you ask to fix findings: fix patterns per finding, then re-check |
 | Agent | `@agent-aitg-audit:auditor` | Runs a whole audit in its own context and returns a short summary. Doesn't edit files. |
@@ -210,7 +213,9 @@ The Claude Code plugin adds a few shortcuts on top of the MCP tools. The Codex p
 | `audit_profile_project` | See which tests apply, and why |
 | `audit_static_scan` | Run the code checks only |
 | `audit_dynamic_test` | Run live probes only |
-| `audit_list_manual_checks` / `audit_record_manual_result` | Complete the manual part |
+| `audit_list_manual_checks` | List pending sub-rules with the OWASP procedure, vulnerability indicator and pass criteria |
+| `audit_record_subrule_results` | Record per-sub-rule results with evidence, as `agent` or `human` |
+| `audit_record_manual_result` | Record a person's whole-test result |
 | `audit_generate_report` | Re-render the report after changes |
 | `audit_list` | List past audits (they survive restarts) |
 | `aitg_fetch_rules` / `aitg_get_test` | Browse the live OWASP catalogue |
@@ -238,7 +243,7 @@ Docker is the only supported way to run the server. It refuses to start outside 
         "-e", "AUDIT_PATH_MAP=/Users/me/code=/workspace",
         "-e", "AITG_TARGET_API_KEY",
         "--add-host=host.docker.internal:host-gateway",
-        "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.9"
+        "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.10"
       ],
       "env": { "AITG_TARGET_API_KEY": "<key for the app under test>" }
     }
@@ -250,7 +255,7 @@ One-liner for Claude Code without the plugin:
 
 ```bash
 claude mcp add aitg-audit -- docker run -i --rm -v "$PWD:/workspace:ro" -v aitg-audit-data:/data \
-  -e AUDIT_PATH_MAP="$PWD=/workspace" ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.9
+  -e AUDIT_PATH_MAP="$PWD=/workspace" ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.10
 ```
 </details>
 
@@ -278,7 +283,7 @@ curl http://127.0.0.1:3333/health
 - **Timeouts:** raised to 300 s for startup and per tool.
 - **Windows:** the Codex launcher still needs `sh` (Git Bash). Without it, register the server manually:
   ```powershell
-  codex mcp add aitg-audit -- docker run -i --rm -v C:\code\app:/workspace:ro -v aitg-audit-data:/data -e AUDIT_PATH_MAP=C:/code/app=/workspace ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.9
+  codex mcp add aitg-audit -- docker run -i --rm -v C:\code\app:/workspace:ro -v aitg-audit-data:/data -e AUDIT_PATH_MAP=C:/code/app=/workspace ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.10
   ```
 </details>
 

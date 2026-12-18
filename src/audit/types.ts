@@ -34,6 +34,21 @@ export interface ManualResult {
   recordedAt: string;
 }
 
+/** Outcome of reviewing one sub-rule (technique, objective or criterion) by reading code, configs or probe transcripts. */
+export type ReviewResult = "pass" | "fail" | "partial" | "not_applicable" | "cannot_assess";
+
+export interface SubRuleReview {
+  subRuleId: string;
+  testId: string;
+  result: ReviewResult;
+  /** Where the conclusion comes from: file:line, config key, probe id, document. Required. */
+  evidence: string;
+  rationale: string;
+  /** "agent" = decided by the AI client (Claude Code, Codex...) from the evidence; "human" = confirmed by a person. */
+  assessor: "agent" | "human";
+  recordedAt: string;
+}
+
 export interface AuditState {
   id: string;
   createdAt: string;
@@ -49,6 +64,8 @@ export interface AuditState {
   dynamicRan: boolean;
   probeResults: ProbeResult[];
   manual: Record<string, ManualResult>;
+  /** Per-sub-rule reviews, keyed by sub-rule id (e.g. AITG-APP-01.T3). Optional: audits saved before 0.1.10 lack it. */
+  reviews?: Record<string, SubRuleReview>;
   notes: string[];
   options: Record<string, unknown>;
 }

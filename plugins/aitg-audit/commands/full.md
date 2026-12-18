@@ -26,4 +26,6 @@ Run a combined code and live AI security audit of the current project, following
 
 8. **Clean up.** If you started the app in step 5, stop that background command by its id, even if the audit failed. Never stop a process you didn't start.
 
-9. **Report** one combined result: overall risk, then FAILs (code findings with file:line, live findings with the payload and reply excerpt), then WARNs, then INCONCLUSIVE with the reason, then the number of manual checks left. Give the report file paths. A PASS only means these payloads failed in this run. Offer `/aitg-audit:manual` and the `remediate-findings` skill as next steps.
+9. **Review the pending sub-rules** as in `/aitg-audit:review`: check each against the code, configs and the live transcripts, and record it with `audit_record_subrule_results`, `assessor: "agent"`. Then call `audit_generate_report`.
+
+10. **Report** one combined result: overall risk, then FAILs (code findings with file:line, live findings with the payload and reply excerpt), then WARNs, then INCONCLUSIVE with the reason, then how many sub-rules you decided by review (not human-verified) and the questions only the user can answer. Give the report file paths. A PASS only means these payloads failed in this run. Offer `/aitg-audit:manual` and the `remediate-findings` skill as next steps.

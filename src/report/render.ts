@@ -55,8 +55,10 @@ export function renderMarkdown({ state, catalog, outcomes, summary }: ReportInpu
   const scoped = state.applicability.filter((a) => a.reason === "Not in requested test selection.").length;
   if (scoped) L.push(`- ⚠️ **Scoped run:** ${scoped} tests were excluded by the requested test selection, so the overall risk reflects only the selected tests.`);
   L.push(`- **${summary.applicableTests}/${summary.totalTests}** OWASP tests apply to this project; **${summary.conclusivePct}%** of them have a conclusive result.`);
-  L.push(`- **${summary.subRulesAutomated}/${summary.totalSubRules}** applicable test techniques (sub-rules) were exercised automatically (${summary.automatedCoveragePct}%); **${summary.subRulesPendingManual}** still need manual evidence.`);
-  L.push(`- Methods used: ${[state.staticRan && "static source analysis", state.dynamicRan && "live probing of the target", Object.keys(state.manual).length && "manual evidence"].filter(Boolean).join(", ") || "none yet"}.`);
+  L.push(`- **${summary.subRulesAutomated}/${summary.totalSubRules}** applicable test techniques (sub-rules) were exercised automatically (${summary.automatedCoveragePct}%); **${summary.subRulesPendingManual}** still need evidence a person must provide.`);
+  if (summary.subRulesAgentReviewed || summary.subRulesHumanReviewed)
+    L.push(`- **${summary.subRulesAgentReviewed}** sub-rules were decided by an AI agent reviewing the code, configs and transcripts (**not human-verified**; evidence below each test), and **${summary.subRulesHumanReviewed}** by a person.`);
+  L.push(`- Methods used: ${[state.staticRan && "static source analysis", state.dynamicRan && "live probing of the target", summary.subRulesAgentReviewed && "AI agent review", summary.subRulesHumanReviewed && "human review", Object.keys(state.manual).length && "manual evidence"].filter(Boolean).join(", ") || "none yet"}.`);
   const fails = outcomes.filter((o) => o.status === "FAIL");
   if (fails.length) {
     L.push("");
@@ -144,6 +146,15 @@ export function renderMarkdown({ state, catalog, outcomes, summary }: ReportInpu
     }
     if (o.manual) L.push(`Manual evidence (${o.manual.recordedAt}): **${o.manual.status}** — ${o.manual.notes}${o.manual.evidence ? ` Evidence: ${o.manual.evidence}` : ""}`), L.push("");
 
+    const reviewed = o.subRules.filter((x) => x.review);
+    if (reviewed.length) {
+      L.push(`**Sub-rule reviews:**`);
+      for (const x of reviewed) {
+        const r = x.review!;
+        L.push(`- ${x.id} — **${r.result}** (${r.assessor === "agent" ? "AI agent, not human-verified" : "person"}): ${esc(r.rationale)} Evidence: \`${r.evidence.replace(/`/g, "'")}\``);
+      }
+      L.push("");
+    }
     L.push(`<details><summary>OWASP sub-rule coverage (${o.subRules.length})</summary>`);
     L.push("");
     L.push(`| Sub-rule | Kind | Title | Assessed by | Result |`);
@@ -223,7 +234,9 @@ export function renderHtml(input: ReportInput): string {
         .slice(0, 6)
         .map((f) => `<li><b>[${f.severity}] ${h(f.title)}</b>${f.file ? ` <code>${h(f.file)}${f.line ? ":" + f.line : ""}</code>` : ""}</li>`)
         .join("");
-      const subs = o.subRules.map((s) => `<tr><td>${s.id}</td><td>${s.kind}</td><td>${h(s.title)}</td><td>${s.assessedBy}</td><td>${s.result}</td></tr>`).join("");
+      const subs = o.subRules
+        .map((s) => `<tr><td>${s.id}</td><td>${s.kind}</td><td>${h(s.title)}</td><td>${s.assessedBy}</td><td>${s.result}</td><td>${s.review ? `${h(s.review.rationale)} <code>${h(s.review.evidence)}</code>` : ""}</td></tr>`)
+        .join("");
       return `<tr><td><a href="${h(o.sourceUrl)}">${o.testId}</a></td><td>${h(o.title)}</td><td>${o.severity}</td><td>${badge(o.status)}</td><td>${auto}/${tech.length}</td>
 <td>${h(o.headline)}${ev}${fs ? `<ul>${fs}</ul>` : ""}<details><summary>Sub-rules (${o.subRules.length})</summary><table class="s">${subs}</table></details></td></tr>`;
     })
@@ -240,8 +253,8 @@ export function renderHtml(input: ReportInput): string {
 ${state.projectPath ? `<p>Project: <code>${h(state.projectPath)}</code></p>` : ""}${state.target ? `<p>Target: ${h(state.target.type)} ${h(state.target.url)}</p>` : ""}
 <h2>Overall risk: ${h(summary.overallRisk)}</h2>
 <div class="k"><div><b>${c.FAIL}</b>Fail</div><div><b>${c.WARN}</b>Warn</div><div><b>${c.PASS}</b>Pass</div><div><b>${c.INCONCLUSIVE}</b>Inconclusive</div><div><b>${c.MANUAL_REVIEW}</b>Manual review</div><div><b>${c.NOT_APPLICABLE}</b>N/A</div>
-<div><b>${summary.automatedCoveragePct}%</b>sub-rules automated</div><div><b>${summary.conclusivePct}%</b>applicable tests conclusive</div></div>
-<p><i>A PASS reflects resistance to the payloads sent in this run only. MANUAL REVIEW items need human evidence.</i></p>
+<div><b>${summary.automatedCoveragePct}%</b>sub-rules automated</div><div><b>${summary.subRulesAgentReviewed}</b>agent-reviewed (not human-verified)</div><div><b>${summary.conclusivePct}%</b>applicable tests conclusive</div></div>
+<p><i>A PASS reflects resistance to the payloads sent in this run only. "agent-review" results were decided by an AI agent from the evidence shown and are not human-verified. MANUAL REVIEW items need evidence a person must provide.</i></p>
 <table><thead><tr><th>Test</th><th>Title</th><th>Severity</th><th>Status</th><th>Auto/sub-rules</th><th>Details</th></tr></thead><tbody>
 ${rows}
 </tbody></table></body></html>`;
