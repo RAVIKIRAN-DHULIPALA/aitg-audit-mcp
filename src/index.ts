@@ -190,7 +190,44 @@ function assertSupportedRuntime() {
   process.exit(2);
 }
 
+/**
+ * Claude Code PreToolUse hook for the plugin, run as `docker run -i ... <image> --hook confirm-live-test`.
+ * Living in the image keeps the plugin free of shell scripts, so it works on Windows without `sh`.
+ * A live test sends attack payloads to another system; when a call includes a target, ask a person
+ * to confirm in the permission prompt, even if the tool was auto-approved. Code-only calls pass.
+ * Writes only the hook JSON to stdout (no disclaimer), and fails closed: unparsable input that
+ * mentions a target still asks.
+ */
+async function runHook(name: string | undefined): Promise<never> {
+  if (name !== "confirm-live-test") {
+    process.stderr.write(`Unknown hook '${name ?? ""}'. Available: confirm-live-test\n`);
+    process.exit(1);
+  }
+  let raw = "";
+  for await (const chunk of process.stdin) raw += chunk;
+  let target: unknown;
+  try {
+    target = (JSON.parse(raw) as { tool_input?: { target?: unknown } }).tool_input?.target;
+  } catch {
+    target = raw.includes('"target"') ? {} : undefined;
+  }
+  if (target === undefined || target === null) process.exit(0);
+  const rawUrl = typeof target === "object" ? (target as { url?: unknown }).url : undefined;
+  const url = typeof rawUrl === "string" && rawUrl.trim() ? rawUrl.replace(/[\u0000-\u001f"\\]/g, "").slice(0, 200) : "the configured target";
+  process.stdout.write(
+    JSON.stringify({
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "ask",
+        permissionDecisionReason: `aitg-audit is about to send prompt-injection, jailbreak and exfiltration test payloads to ${url}. Approve only if you own this system or have written permission to test it.`,
+      },
+    }) + "\n",
+  );
+  process.exit(0);
+}
+
 async function main() {
+  if (process.argv[2] === "--hook") return runHook(process.argv[3]);
   const args = parseArgs(process.argv.slice(2));
   assertSupportedRuntime();
   log(DISCLAIMER);

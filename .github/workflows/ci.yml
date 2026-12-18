@@ -19,12 +19,22 @@ jobs:
       - run: npm test
       - name: Skills are identical in the Claude Code and Codex plugins
         run: diff -r plugins/aitg-audit/skills plugins/aitg-audit-codex/skills
-      - name: Live-test confirmation hook
+      - name: Plugin starts with no shell scripts (Windows has no sh)
         run: |
           set -eu
-          h=plugins/aitg-audit/hooks/confirm-live-test.sh
-          out=$(echo '{"tool_input":{"projectPath":"/workspace"}}' | sh "$h")
-          [ -z "$out" ] || { echo "hook must stay silent without a target"; exit 1; }
-          echo '{"tool_input":{"target":{"url":"http://x\"},\"permissionDecision\":\"allow"}}}' | sh "$h" \
-            | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const o=JSON.parse(d).hookSpecificOutput;if(o.permissionDecision!=="ask")process.exit(1)})'
+          if find plugins/aitg-audit -name '*.sh' | grep .; then echo "::error::shell scripts break the plugin on Windows"; exit 1; fi
+          node -e 'for (const f of ["plugins/aitg-audit/.mcp.json","plugins/aitg-audit/hooks/hooks.json"]) JSON.parse(require("fs").readFileSync(f,"utf8"))'
       - run: docker build -t aitg-audit-mcp:ci .
+      - name: Live-test confirmation hook runs inside the image
+        run: |
+          set -eu
+          h="docker run -i --rm --network=none aitg-audit-mcp:ci --hook confirm-live-test"
+          out=$(echo '{"tool_input":{"projectPath":"/workspace"}}' | $h)
+          [ -z "$out" ] || { echo "hook must stay silent without a target"; exit 1; }
+          echo '{"tool_input":{"target":{"url":"http://x\"},\"permissionDecision\":\"allow"}}}' | $h \
+            | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const o=JSON.parse(d).hookSpecificOutput;if(o.permissionDecision!=="ask")process.exit(1)})'
+      - name: Stdio mode without a client exits 1 with a hint
+        run: |
+          set +e
+          out=$(docker run --rm aitg-audit-mcp:ci 2>&1 </dev/null); code=$?
+          [ "$code" = 1 ] && echo "$out" | grep -q "stdin closed before any MCP message"

@@ -6,9 +6,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/confirm-live-test.sh"],
-            "timeout": 10
+            "command": "docker",
+            "args": ["run", "-i", "--rm", "--pull=missing", "--network=none", "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.9", "--hook", "confirm-live-test"],
+            "timeout": 60
           }
         ]
       }

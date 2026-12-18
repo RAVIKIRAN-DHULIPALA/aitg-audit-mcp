@@ -34,7 +34,11 @@ const MAX_TEXT_BYTES = 1_000_000;
 export function mapHostPath(p: string): string {
   const norm = p.replace(/\\/g, "/");
   for (const { from, to } of config.pathMap) {
-    if (norm === from || norm.startsWith(from + "/")) return to + norm.slice(from.length);
+    // Windows paths are case-insensitive: D:/Code and d:/code are the same folder.
+    const win = /^[A-Za-z]:\//.test(from);
+    const a = win ? norm.toLowerCase() : norm;
+    const b = win ? from.toLowerCase() : from;
+    if (a === b || a.startsWith(b + "/")) return to + norm.slice(from.length);
   }
   return p;
 }
