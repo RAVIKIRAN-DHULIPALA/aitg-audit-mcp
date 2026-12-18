@@ -13,7 +13,7 @@
         "-e", "CLAUDE_PLUGIN_OPTION_JUDGE_API_KEY",
         "-e", "CLAUDE_PLUGIN_OPTION_GITHUB_TOKEN",
         "--add-host=host.docker.internal:host-gateway",
-        "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.9"
+        "ghcr.io/ravikiran-dhulipala/aitg-audit-mcp:0.1.9@sha256:18794d4178b8d5c35b816c5cea02f5a072b32a7b2131bbeba7c0e1f26867dd6b"
       ],
       "env": {
         "CLAUDE_PLUGIN_OPTION_TARGET_API_KEY": "${user_config.target_api_key}",
